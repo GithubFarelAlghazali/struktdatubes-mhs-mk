@@ -39,41 +39,35 @@ void prosesEnroll(ListMhs &LM, ListMK &LK, string nim, string kodeMk, string sem
          << getPesanStatus(hasil) << endl;
 }
 
-void tampilkanMenu() {
-    cout << "\n==================== MENU SISTEM KRS ====================" << endl;
-    cout << "1.  Tambah Mahasiswa (Insert Parent)" << endl;
-    cout << "2.  Edit Data Mahasiswa" << endl;
-    cout << "3.  Hapus Mahasiswa (Delete Parent)" << endl;
-    cout << "4.  Cari Mahasiswa & Lihat KRS-nya" << endl;
-    cout << "5.  Tambah Mata Kuliah (Master MK)" << endl;
-    cout << "6.  Edit Data Mata Kuliah" << endl;
-    cout << "7.  Hapus Mata Kuliah (Hapus MK + Bersihkan Enroll)" << endl;
-    cout << "8.  Daftarkan Mahasiswa ke Mata Kuliah (Insert Child)" << endl;
-    cout << "9.  Batalkan Enrollment Mahasiswa (Delete Child)" << endl;
-    cout << "10. Tampilkan Daftar Mahasiswa Saja" << endl;
-    cout << "11. Tampilkan Daftar Mata Kuliah & Kuota" << endl;
-    cout << "12. Tampilkan Semua Data (Mahasiswa + KRS + Penanda SKS)" << endl;
-    cout << "0.  Keluar" << endl;
-    cout << "=========================================================" << endl;
-    cout << "Pilih menu: ";
+// Helper untuk membaca pilihan menu dengan aman
+int bacaPilihan() {
+    int pilihan;
+    if (!(cin >> pilihan)) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return -1;
+    }
+    cin.ignore(); 
+    return pilihan;
 }
 
-int main() {
-    ListMhs LM;
-    ListMK LK;
-
-    createParent(LM);
-    createListMK(LK);
-
+// ==================== SUB-MENU MAHASISWA ====================
+void menuMahasiswa(ListMhs &LM, ListMK &LK) {
     int pilihan;
     do {
-        tampilkanMenu();
-        if (!(cin >> pilihan)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            pilihan = -1;
-        }
-        cin.ignore(); // Membersihkan newline dari buffer
+        cout << "\n==================== MENU MAHASISWA ====================" << endl;
+        cout << "1. Tambah Mahasiswa (Insert Parent)" << endl;
+        cout << "2. Edit Data Mahasiswa" << endl;
+        cout << "3. Hapus Mahasiswa (Delete Parent)" << endl;
+        cout << "4. Cari Mahasiswa & Lihat KRS-nya" << endl;
+        cout << "5. Daftarkan Mahasiswa ke Mata Kuliah (Insert Child)" << endl;
+        cout << "6. Batalkan Enrollment Mahasiswa (Delete Child)" << endl;
+        cout << "7. Tampilkan Daftar Mahasiswa Saja" << endl;
+        cout << "8. Tampilkan Semua Data (Mahasiswa + KRS + Penanda SKS)" << endl;
+        cout << "0. Kembali ke Menu Utama" << endl;
+        cout << "========================================================" << endl;
+        cout << "Pilih menu: ";
+        pilihan = bacaPilihan();
 
         if (pilihan == 1) {
             Mahasiswa mhs;
@@ -147,6 +141,59 @@ int main() {
             }
 
         } else if (pilihan == 5) {
+            string nim, kode, semester;
+            cout << "NIM Mahasiswa : "; getline(cin, nim);
+            cout << "Kode Matkul   : "; getline(cin, kode);
+            cout << "Semester      : "; getline(cin, semester);
+
+            prosesEnroll(LM, LK, nim, kode, semester);
+
+        } else if (pilihan == 6) {
+            string nim, kode;
+            cout << "NIM Mahasiswa : "; getline(cin, nim);
+            cout << "Kode Matkul   : "; getline(cin, kode);
+
+            adrMhs P = findParent(LM, nim);
+            if (P == NULL) {
+                cout << "[GAGAL] Mahasiswa tidak ditemukan." << endl;
+            } else if (deleteChild(P, kode)) {
+                cout << "[BERHASIL] Enrollment dibatalkan (SKS mahasiswa & kuota MK diperbarui)." << endl;
+            } else {
+                cout << "[GAGAL] Mahasiswa tidak mengambil mata kuliah " << kode << "." << endl;
+            }
+
+        } else if (pilihan == 7) {
+            printMhs(LM);
+
+        } else if (pilihan == 8) {
+            printAll(LM);
+
+        } else if (pilihan == 0) {
+            cout << "Kembali ke Menu Utama..." << endl;
+
+        } else {
+            cout << "[PERINGATAN] Pilihan menu tidak valid." << endl;
+        }
+
+    } while (pilihan != 0);
+}
+
+// ==================== SUB-MENU MATA KULIAH ====================
+void menuMatkul(ListMK &LK, ListMhs &LM) {
+    int pilihan;
+    do {
+        cout << "\n=================== MENU MATA KULIAH ===================" << endl;
+        cout << "1. Tambah Mata Kuliah (Master MK)" << endl;
+        cout << "2. Edit Data Mata Kuliah" << endl;
+        cout << "3. Hapus Mata Kuliah (Hapus MK + Bersihkan Enroll)" << endl;
+        cout << "4. Cari Mata Kuliah" << endl;
+        cout << "5. Tampilkan Daftar Mata Kuliah & Kuota" << endl;
+        cout << "0. Kembali ke Menu Utama" << endl;
+        cout << "========================================================" << endl;
+        cout << "Pilih menu: ";
+        pilihan = bacaPilihan();
+
+        if (pilihan == 1) {
             Matkul mk;
             cout << "Kode MK   : "; getline(cin, mk.kode);
             cout << "Nama MK   : "; getline(cin, mk.nama);
@@ -160,7 +207,7 @@ int main() {
                 cout << "[GAGAL] Kode MK " << mk.kode << " sudah ada!" << endl;
             }
 
-        } else if (pilihan == 6) {
+        } else if (pilihan == 2) {
             string kode;
             cout << "Masukkan Kode MK yang akan diedit: ";
             getline(cin, kode);
@@ -183,7 +230,7 @@ int main() {
                 }
             }
 
-        } else if (pilihan == 7) {
+        } else if (pilihan == 3) {
             string kode;
             cout << "Masukkan Kode MK yang akan dihapus: ";
             getline(cin, kode);
@@ -194,40 +241,60 @@ int main() {
                 cout << "[GAGAL] Mata kuliah tidak ditemukan." << endl;
             }
 
-        } else if (pilihan == 8) {
-            string nim, kode, semester;
-            cout << "NIM Mahasiswa : "; getline(cin, nim);
-            cout << "Kode Matkul   : "; getline(cin, kode);
-            cout << "Semester      : "; getline(cin, semester);
+        } else if (pilihan == 4) {
+            string kode;
+            cout << "Masukkan Kode MK yang dicari: ";
+            getline(cin, kode);
 
-            prosesEnroll(LM, LK, nim, kode, semester);
-
-        } else if (pilihan == 9) {
-            string nim, kode;
-            cout << "NIM Mahasiswa : "; getline(cin, nim);
-            cout << "Kode Matkul   : "; getline(cin, kode);
-
-            adrMhs P = findParent(LM, nim);
-            if (P == NULL) {
-                cout << "[GAGAL] Mahasiswa tidak ditemukan." << endl;
-            } else if (deleteChild(P, kode)) {
-                cout << "[BERHASIL] Enrollment dibatalkan (SKS mahasiswa & kuota MK diperbarui)." << endl;
+            adrMK M = findMk(LK, kode);
+            if (M == NULL) {
+                cout << "[INFO] Mata kuliah tidak ditemukan." << endl;
             } else {
-                cout << "[GAGAL] Mahasiswa tidak mengambil mata kuliah " << kode << "." << endl;
+                cout << "\n--- Detail Mata Kuliah ---" << endl;
+                cout << "Kode   : " << M->info.kode << endl;
+                cout << "Nama   : " << M->info.nama << endl;
+                cout << "SKS    : " << M->info.sks << endl;
+                cout << "Kuota  : " << M->info.terisi << "/" << M->info.kuota
+                     << (isMkPenuh(M) ? " [PENUH]" : "") << endl;
             }
 
-        } else if (pilihan == 10) {
-            printMhs(LM);
-
-        } else if (pilihan == 11) {
+        } else if (pilihan == 5) {
             printMk(LK);
 
-        } else if (pilihan == 12) {
-            printAll(LM);
+        } else if (pilihan == 0) {
+            cout << "Kembali ke Menu Utama..." << endl;
 
+        } else {
+            cout << "[PERINGATAN] Pilihan menu tidak valid." << endl;
+        }
+
+    } while (pilihan != 0);
+}
+
+// ==================== MENU UTAMA ====================
+int main() {
+    ListMhs LM;
+    ListMK LK;
+
+    createParent(LM);
+    createListMK(LK);
+
+    int pilihan;
+    do {
+        cout << "\n====================== MENU UTAMA ======================" << endl;
+        cout << "1. Mahasiswa" << endl;
+        cout << "2. Mata Kuliah" << endl;
+        cout << "0. Keluar" << endl;
+        cout << "========================================================" << endl;
+        cout << "Pilih menu: ";
+        pilihan = bacaPilihan();
+
+        if (pilihan == 1) {
+            menuMahasiswa(LM, LK);
+        } else if (pilihan == 2) {
+            menuMatkul(LK, LM);
         } else if (pilihan == 0) {
             cout << "Program selesai. Terima kasih!" << endl;
-
         } else {
             cout << "[PERINGATAN] Pilihan menu tidak valid." << endl;
         }
